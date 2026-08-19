@@ -1,0 +1,27 @@
+# Backup and migration output
+VisibleMedia/
+backup/
+backups/
+reports/
+logs/
+
+# Generated manifests and operation logs
+plan.csv
+results.csv
+operations.jsonl
+*.log
+*.partial-*
+
+# Local-only configuration and secrets
+*.local.ps1
+*.local.json
+.env
+.env.*
+
+# Editor and OS metadata
+.vscode/
+.idea/
+*.user
+Thumbs.db
+Desktop.ini
+.DS_Store
