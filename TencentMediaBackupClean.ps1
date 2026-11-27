@@ -369,7 +369,10 @@ foreach ($scope in $Scopes) {
 }
 
 $Candidates = @($Candidates | Sort-Object App, Account, Category, SourcePath)
-$totalBytes = [long](($Candidates | Measure-Object -Property Length -Sum).Sum ?? 0)
+$totalBytes = 0L
+if ($Candidates.Count -gt 0) {
+    $totalBytes = [long](($Candidates | Measure-Object -Property Length -Sum).Sum)
+}
 
 Write-Host "Visible media candidates: $($Candidates.Count) files, $(Format-ByteSize $totalBytes)" -ForegroundColor Green
 if ($Candidates.Count -gt 0) {
@@ -539,6 +542,10 @@ try {
             if (-not $sourceInfo.Exists) { throw 'Source disappeared before delete.' }
             if ($sourceInfo.Length -ne $result.Length -or $sourceInfo.LastWriteTimeUtc.Ticks -ne $result.LastWriteUtcTicks) {
                 throw 'Source changed after verification; it was not deleted.'
+            }
+            $sourceAttributes = [IO.File]::GetAttributes($result.SourcePath)
+            if (($sourceAttributes -band [IO.FileAttributes]::ReadOnly) -ne 0) {
+                [IO.File]::SetAttributes($result.SourcePath, ($sourceAttributes -band (-bnot [IO.FileAttributes]::ReadOnly)))
             }
             [IO.File]::Delete($result.SourcePath)
             $result.Status = 'Moved-SourceDeleted'
